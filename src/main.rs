@@ -36,18 +36,7 @@ fn main() {
 	println!("{}", m2);
 	println!("{}", m3);
 	println!("{}", m4);
-	println!("{}", m5);
-	
-	let m_a = Matrix::from([
-		[3, 3],
-		[0, 1],
-		[2, 0]
-	]);
-	let m_b = Matrix::from([
-		[2, 2, 0, 1],
-		[1, 1, 1, 1]
-	]);
-	println!("{}", m_a * m_b);
+	println!("{}", m5);	
 
 	let vs = [
 		Vector::from([1., 1., 1.]),
@@ -69,4 +58,27 @@ fn main() {
 	let v_a = Vector::from([1.0, 0.0, 0.0]);
 	let v_b = Vector::from([0.0, 1.0, 0.0]);
 	println!("Cross-Product:\n{}", cross_product(&v_a, &v_b));
+
+	let m_a = Matrix::from([
+		[3, 3],
+		[0, 1],
+		[2, 0]
+	]);
+	let m_b = Matrix::from([
+		[2, 2, 0, 1],
+		[1, 1, 1, 1]
+	]);
+	print!("A {m_a}B {m_b}");
+	println!("C {}", m_a * m_b);
+	let m_d = Matrix::from([
+		[0.0, -1.0, 0.0],
+		[1.0, 0.0, 0.0],
+		[0.0, 0.0, 1.0]
+	]);
+	print!("A {v_a}");
+	print!("D {m_d}");
+	println!("E {}", m_d * v_a);
+
+	println!("{}", m_d.trace());
+	println!("Transpose {}", m_a.transpose());
 }

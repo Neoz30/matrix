@@ -3,6 +3,7 @@ use std::marker::Copy;
 use std::fmt;
 use std::ops::{Add, Sub, Mul};
 use scalar::Scalar;
+use vector::Vector;
 
 #[derive(Copy, Clone)]
 pub struct Matrix<K, const N: usize, const M: usize> {
@@ -13,15 +14,15 @@ impl<K: Scalar, const N: usize, const M: usize>
 fmt::Display for Matrix<K, N, M> {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		let mut r: fmt::Result = writeln!(f, "Matrix");
-		for n in 0..N {
+		for m in 0..M {
 			r = write!(f, "|");
 			if r.is_err() {return r;}
-			for m in 0..M - 1 {
-				r = write!(f, "{} ", self.mat[n][m]);
+			for n in 1..N {
+				r = write!(f, "{} ", self.mat[n - 1][m]);
 				if r.is_err() {return r;}
 			}
-			if M > 0 {
-				r = write!(f, "{}", self.mat[n][M - 1]);
+			if N > 0 {
+				r = write!(f, "{}", self.mat[N - 1][m]);
 				if r.is_err() {return r;}
 			}
 			r = writeln!(f, "|");
@@ -32,9 +33,15 @@ fmt::Display for Matrix<K, N, M> {
 }
 
 impl<K: Scalar, const N: usize, const M: usize>
-From<[[K; M]; N]> for Matrix<K, N, M> {
-	fn from(item: [[K; M]; N]) -> Self {
-		return Matrix {mat: item};
+From<[[K; N]; M]> for Matrix<K, N, M> {
+	fn from(item: [[K; N]; M]) -> Self {
+		let mut mat = [[K::default(); M]; N];
+		for n in 0..N {
+			for m in 0..M {
+				mat[n][m] = item[m][n];
+			}
+		}
+		return Matrix{mat: mat};
 	}
 }
 
@@ -47,7 +54,7 @@ impl<K: Scalar, const N: usize, const M: usize> Add for Matrix<K, N, M> {
 				r[n][m] = r[n][m] + other.mat[n][m];
 			}
 		}
-		return Matrix::from(r);
+		return Matrix{mat: r};
 	}
 }
 
@@ -60,7 +67,7 @@ impl<K: Scalar, const N: usize, const M: usize> Sub for Matrix<K, N, M> {
 				r[n][m] = r[n][m] - other.mat[n][m];
 			}
 		}
-		return Matrix::from(r);
+		return Matrix{mat: r};
 	}
 }
 
@@ -73,23 +80,39 @@ impl<K: Scalar, const N: usize, const M: usize> Mul<K> for Matrix<K, N, M> {
 				r[n][m] = r[n][m] * s;
 			}
 		}
-		return Matrix::from(r);
+		return Matrix{mat: r};
 	}
 }
+
 impl<K: Scalar, const N: usize, const M: usize, const P: usize>
-Mul<Matrix<K, M, P>> for Matrix<K, N, M> {
-	type Output = Matrix<K, N, P>;
-	fn mul(self, other: Matrix<K, M, P>) -> Matrix<K, N, P> {
-		let mut r = [[self.mat[0][0]; P]; N];
-		for n in 0..N {
-			for p in 0..P {
-				r[n][p] = self.mat[n][0] * other.mat[0][p];
-				for m in 1..M {
-					r[n][p] = r[n][p] + self.mat[n][m] * other.mat[m][p];
+Mul<Matrix<K, P, N>> for Matrix<K, N, M> {
+	type Output = Matrix<K, P, M>;
+	fn mul(self, other: Matrix<K, P, N>) -> Matrix<K, P, M> {
+		let mut r = [[K::default(); M]; P];
+		for p in 0..P {
+			for m in 0..M {
+				r[p][m] = self.mat[0][m] * other.mat[p][0];
+				for n in 1..N {
+					r[p][m] = r[p][m] + self.mat[n][m] * other.mat[p][n];
 				}
 			}	
 		}
-		return Matrix::from(r);
+		return Matrix{mat: r};
+	}
+}
+
+impl<K: Scalar, const N: usize, const M: usize>
+Mul<Vector<K, N>> for Matrix<K, N, M> {
+	type Output = Vector<K, M>;
+	fn mul(self, other: Vector<K, N>) -> Vector<K, M> {
+		let mut r = [K::default(); M];
+		for m in 0..M {
+			r[m] = self.mat[0][m] * other[0];
+			for n in 1..N {
+				r[m] = r[m] + self.mat[n][m] * other[n];
+			}
+		}	
+		return Vector::from(r);
 	}
 }
 
@@ -97,5 +120,27 @@ impl<K, const N: usize, const M: usize> Index<usize> for Matrix<K, N, M> {
 	type Output = [K; M];
 	fn index(&self, i: usize) -> &[K; M] {
 		return &self.mat[i];
+	}
+}
+
+impl<K: Scalar, const N: usize> Matrix<K, N, N> {
+	pub fn trace(self) -> K {
+		let mut sum = K::default();
+		for n in 0..N {
+			sum = sum + self.mat[n][n];
+		}
+		return sum;
+	}
+}
+
+impl<K: Scalar, const N: usize, const M: usize> Matrix<K, N, M> {
+	pub fn transpose(self) -> Matrix<K, M, N> {
+		let mut mat = [[K::default(); N]; M];
+		for m in 0..M {
+			for n in 0..N {
+				mat[m][n] = self.mat[n][m];
+			}
+		}
+		return Matrix{mat: mat};
 	}
 }
