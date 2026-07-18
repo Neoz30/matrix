@@ -82,9 +82,16 @@ fn main() {
 	println!("{}", m_d.trace());
 	println!("Transpose {}", m_a.transpose());
 	let m_c = Matrix::from([
-		[8., 5., -2., 4., 28.],
-		[4., 2.5, 20., 4., -4.],
-		[8., 5., 1., 4., 17.]
+		[9., 7., 3.],
+		[2., 6., 4.],
+		[1., 5., 8.]
 	]);
 	println!("Row echelon {}", m_c.row_echelon());
+	println!("Determinant {}", m_c.determinant());
+	let inverse = m_c.inverse();
+	if inverse.is_ok() {
+		let v = inverse.unwrap();
+		println!("Inverse {}", v);
+		println!("Identity Matrix {}", m_c * v);
+	}
 }
