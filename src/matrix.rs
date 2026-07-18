@@ -144,3 +144,39 @@ impl<K: Scalar, const N: usize, const M: usize> Matrix<K, N, M> {
 		return Matrix{mat: mat};
 	}
 }
+
+impl<K: Scalar + std::cmp::PartialEq, const N: usize, const M: usize>
+Matrix<K, N, M> {
+	pub fn row_echelon(self) -> Self {
+		let mut mat = self.mat;
+		let mut column = 0;
+		for n in 0..N {
+			if mat[n][column] == K::default() {
+				let mut m = column + 1;
+				while m < M && mat[n][m] == K::default() {
+					m += 1;
+				}
+				if m >= M {continue ;}
+				for n2 in n..N {
+					let tmp = mat[n2][column];
+					mat[n2][column] = mat[n2][m];
+					mat[n2][m] = tmp;
+				}
+			}
+			let mut tmp = mat[n][column];
+			for n2 in n..N {
+				mat[n2][column] = mat[n2][column] / tmp;
+			}
+			for m in column+1..M {
+				tmp = mat[n][m];
+				for n2 in n..N {
+					mat[n2][m] = mat[n2][m] - tmp * mat[n2][column]; 
+				}	
+			}
+			column += 1;
+			if column >= M {break ;}
+			println!("{}", Matrix{mat: mat});
+		}
+		return Matrix{mat: mat};
+	}
+}
