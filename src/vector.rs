@@ -2,15 +2,16 @@ use std::ops::Index;
 use std::marker::Copy;
 use std::fmt;
 use std::ops::{Add, Sub, Mul};
-
 use scalar::Scalar;
+use complex::Conjugate;
+use complex::Modulus;
 
 #[derive(Copy, Clone)]
 pub struct Vector<K, const N: usize> {
 	vec: [K; N]
 }
 
-impl<K: Scalar,	const N: usize> fmt::Display for Vector<K, N> {
+impl<K: Scalar + fmt::Display, const N: usize> fmt::Display for Vector<K, N> {
 	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
 		let mut r = writeln!(f, "Vector");
 		for i in 1..N {
@@ -71,37 +72,41 @@ impl<K: Scalar, const N: usize> Index<usize> for Vector<K, N> {
 	}
 }
 
-impl<K: Scalar, const N: usize> Vector<K, N> {
+impl<K: Scalar + Conjugate, const N: usize> Vector<K, N> {
 	pub fn dot(self, other: Self) -> K {
-		let mut sum: K = K::default();
+		let mut sum: K = K::zero();
 		for i in 0..N {
-			sum = sum + self.vec[i] * other[i];
+			sum = sum + self.vec[i] * other[i].conjugate();
 		}
 		return sum;
 	}
 }
 
-impl<K: Scalar, const N: usize> Vector<K, N> where f64: Add<K, Output = f64> {
+impl<K: Scalar + Modulus, const N: usize> Vector<K, N> {
 	pub fn norm_1(self) -> f64 {
-		let mut len: f64 = 0.0;
+		let mut len = 0.0;
 		for i in 0..N {
-			len = len + self.vec[i];
+			len = len + self.vec[i].modulus();
 		}
 		return len;
 	}
 
 	pub fn norm(self) -> f64 {
-		return (0.0 + self.dot(self)).powf(0.5);
-	}
-	
-	pub fn norm_inf(self) -> f64 {
-		let mut len: f64 = 0.0;
+		let mut len = 0.0;
 		for i in 0..N {
-			let mut tmp: f64 = 0.0 + self.vec[i];
-			if tmp < 0.0 {
-				tmp = -tmp;
-			} 
-			len = len.max(tmp);
+			let v = self.vec[i].modulus();
+			len = len + v * v;
+		}
+		return len.powf(0.5);
+	}
+
+	pub fn norm_inf(self) -> f64 {
+		let mut len = 0.0;
+		for i in 0..N {
+			let m = self.vec[i].modulus();
+			if len < m {
+				len = m;
+			}
 		}
 		return len;
 	}
@@ -109,11 +114,8 @@ impl<K: Scalar, const N: usize> Vector<K, N> where f64: Add<K, Output = f64> {
 
 pub fn linear_combination<K: Scalar, const N: usize, const M: usize>
 (u: &[Vector<K, M>; N], coefs: &[K; N]) -> Vector<K, M> {
-	let mut v = u[0].vec;
-	for m in 0..M {
-		v[m] = v[m] * coefs[0];
-	}
-	for n in 1..N {
+	let mut v = [K::zero(); M];
+	for n in 0..N {
 		for m in 0..M {
 			v[m] = v[m] + coefs[n] * u[n][m];
 		}
@@ -121,9 +123,9 @@ pub fn linear_combination<K: Scalar, const N: usize, const M: usize>
 	return Vector::from(v);
 }
 
-pub fn angle_cos<K: Scalar, const N: usize> (a: &Vector<K, N>, b: &Vector<K, N>)
- -> f64 where f64: Add<K, Output = f64> {
-	return (0.0 + a.dot(*b)) / (a.norm() * b.norm());
+pub fn angle_cos<K: Scalar + Conjugate + Modulus, const N: usize>
+(a: &Vector<K, N>, b: &Vector<K, N>) -> f64 {
+	return a.dot(*b).modulus() / (a.norm() * b.norm());
 }
 
 pub fn cross_product<K: Scalar>
