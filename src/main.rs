@@ -17,7 +17,6 @@ use matrix::projection;
 use std::f64::consts::PI;
 use complex::Complex;
 use rational::Fraction;
-use rand::random_range;
 use num_traits::Zero;
 
 fn main() {
@@ -118,12 +117,12 @@ fn main() {
 	println!("Clip {}", clip);
 	println!("NDC {}", clip * (1.0 / clip[3]));
 
-	let mut input = [[Fraction::zero(); 3]; 3];
+	let mut input = [[Complex::zero(); 3]; 3];
 	for x in 0..3 {
 		for y in 0..3 {
-			input[x][y] = Fraction{
-				n: random_range(1..10),
-				d: random_range(1..10)
+			input[x][y] = Complex {
+				r: x as f64 + y as f64,
+				i: x as f64 - y as f64
 			};
 		}
 	}

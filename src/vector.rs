@@ -2,9 +2,9 @@ use std::ops::Index;
 use std::marker::Copy;
 use std::fmt;
 use std::ops::{Add, Sub, Mul};
-use scalar::Scalar;
-use complex::Conjugate;
-use complex::Modulus;
+use crate::scalar::Scalar;
+use crate::complex::Conjugate;
+use crate::complex::Modulus;
 
 #[derive(Copy, Clone)]
 pub struct Vector<K, const N: usize> {

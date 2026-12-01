@@ -1,9 +1,9 @@
 use std::ops::{Add, Sub, Mul, Div};
 use std::cmp::{Ord, Ordering};
 use std::fmt;
-use complex::{Conjugate, Modulus};
-use scalar::Scalar;
-use num_traits::{Zero, One};
+use crate::complex::{Conjugate, Modulus};
+use crate::scalar::Scalar;
+use crate::num_traits::{Zero, One};
 
 #[derive(Copy, Clone)]
 pub struct Fraction {

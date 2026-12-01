@@ -2,7 +2,7 @@ use std::ops::{Add, Sub, Mul, Div};
 use std::cmp::PartialEq;
 use num_traits::{Zero, One};
 use std::fmt;
-use scalar::Scalar;
+use crate::scalar::Scalar;
 
 #[derive(Copy, Clone, PartialEq)]
 pub struct Complex {

@@ -2,8 +2,8 @@ use std::ops::Index;
 use std::marker::Copy;
 use std::fmt;
 use std::ops::{Add, Sub, Mul};
-use scalar::Scalar;
-use vector::Vector;
+use crate::scalar::Scalar;
+use crate::vector::Vector;
 
 #[derive(Copy, Clone)]
 pub struct Matrix<K, const N: usize, const M: usize> {
