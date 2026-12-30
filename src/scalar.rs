@@ -8,5 +8,8 @@ pub trait Scalar: Copy + Clone +
 	Zero + One + PartialEq
 {}
 
+impl Scalar for f32 {}
 impl Scalar for f64 {}
+impl Scalar for i32 {}
 impl Scalar for i64 {}
+

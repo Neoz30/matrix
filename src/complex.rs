@@ -87,6 +87,12 @@ pub trait Conjugate {
 	fn conjugate(self) -> Self;
 }
 
+impl Conjugate for f32 {
+	fn conjugate(self) -> Self {
+		return self;
+	}
+}
+
 impl Conjugate for f64 {
 	fn conjugate(self) -> Self {
 		return self;
@@ -109,15 +115,27 @@ pub trait Modulus {
 	fn modulus(self) -> f64;
 }
 
+impl Modulus for f32 {
+	fn modulus(self) -> f64 {
+		return self.abs();
+	}
+}
+
 impl Modulus for f64 {
 	fn modulus(self) -> f64 {
-		return self;
+		return self.abs();
 	}
 }
 
 impl Modulus for i64 {
 	fn modulus(self) -> f64 {
-		return self as f64;
+		return (self as f64).abs();
+	}
+}
+
+impl Modulus for i64 {
+	fn modulus(self) -> f64 {
+		return (self as f64).abs();
 	}
 }
 
