@@ -3,7 +3,7 @@ use std::cmp::{Ord, Ordering};
 use std::fmt;
 use crate::complex::{Conjugate, Modulus};
 use crate::scalar::Scalar;
-use crate::num_traits::{Zero, One};
+use num_traits::{Zero, One};
 
 #[derive(Copy, Clone)]
 pub struct Fraction {
