@@ -127,7 +127,7 @@ impl Modulus for f64 {
 	}
 }
 
-impl Modulus for i64 {
+impl Modulus for i32 {
 	fn modulus(self) -> f64 {
 		return (self as f64).abs();
 	}
