@@ -117,7 +117,7 @@ pub trait Modulus {
 
 impl Modulus for f32 {
 	fn modulus(self) -> f64 {
-		return self.abs();
+		return self.abs() as f64;
 	}
 }
 
